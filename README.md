@@ -1,69 +1,68 @@
-# primater – Agent-Based Modeling of Primate Behavior
+# primater
 
-primater is an R package that simulates animal behavior using agent-based modeling, with a particular focus on primate behavior. The package provides tools to set up agent-based models, run simulations, and analyze outcomes related to social interactions, movement, and resource competition.
+## Description
+primater is an R package for agent‑based modelling of primate behavior. It provides a framework to simulate social interactions, movement, and resource competition within a virtual environment. The package includes functions to set up the simulation world, define agents, run the model, and analyze results.
 
 ## Installation
-
-You can install the development version from GitHub using the `devtools` package:
+Install the development version from GitHub:
 
 ```r
+# install devtools if not already installed
+install.packages("devtools")
 devtools::install_github("kevinrosenfield/primater")
 ```
 
-## Basic Usage
-
-After installing, load the package:
+## Usage
+Load the package and run a simple simulation:
 
 ```r
 library(primater)
-```
 
-The main workflow involves:
+# 1. Set up the model
+setup(dimensions = 2,
+      liveInGroup = FALSE,
+      numberAgents = 5,
+      maleRangeProp = 2,
+      dayRangeProp = 0.1,
+      worldDiameter = 70,
+      refractory = 0.1,
+      fleeTime = 0)
 
-1. Setting up the model with `setup()` (or `setupABM()` and `setupAgents()`).
-2. Running the simulation with `go()`.
-3. Analyzing results with the generated data frames `dfABM` and `dfAgents`.
-
-A complete example can be found in the included script `runPrimater.R`. Here is a simplified snippet:
-
-```r
-# Set up a 2‑dimensional world with 5 agents
-setup(dimensions = 2, liveInGroup = FALSE, numberAgents = 5,
-      maleRangeProp = 2, dayRangeProp = 0.1, worldDiameter = 70,
-      refractory = 0.1, fleeTime = 0)
-
-# Run the simulation for one repetition (no GIF, with plotting)
+# 2. Execute the simulation
 go(reps = 1, GIF = FALSE, plot = TRUE, contestPlot = FALSE,
    matingPlot = FALSE, reach = 10, sight = 75, sinuosity = 0)
 
-# Inspect the resulting agent data
+# 3. Inspect results
 head(dfAgents)
 ```
 
-## Package Functions
+For a complete example, see `runPrimater.R` in the repository.
 
-- `setup()` / `setupABM()` – Configure the model environment and global parameters.
-- `setupAgents()` – Create individual agents with attributes (sex, mass, attractiveness, etc.).
-- `go()` – Execute the simulation for a given number of repetitions.
-- `clearModel()` – Reset the model and remove stored data.
-- `createModel.R`, `energyBalance.R`, `interact.R`, `move.R` – Core modules that handle agent movement, interactions, and energy balance.
+## Functions
+The package exposes the following high‑level functions:
+
+- `setup()` / `setupABM()` – Initialise the simulation environment and global parameters.
+- `setupAgents()` – Create agents with attributes such as sex, mass, and attractiveness.
+- `go()` – Run the model for a specified number of repetitions.
+- `clearModel()` – Reset the model and clear stored data.
+- Core modules (`createModel.R`, `energyBalance.R`, `interact.R`, `move.R`) implement movement, interactions, and energy dynamics.
 
 ## Data Structures
+Two main data frames are generated:
 
-The simulation produces two main data frames:
-
-- `dfABM`: contains global model parameters (world size, number of agents, etc.).
-- `dfAgents`: records each agent's state over time (position, wins/losses, mating success, etc.).
+- `dfABM` – Global model settings (world size, number of agents, etc.).
+- `dfAgents` – Time‑series records for each agent (position, wins/losses, mating success, etc.).
 
 ## License
-
-The license for this package is currently unspecified (see `DESCRIPTION`). Please contact the maintainer for licensing details.
+The repository does not currently specify a license. Please refer to the `DESCRIPTION` file or contact the maintainer for clarification.
 
 ## Contributing
+Contributions are welcome! Please follow these steps:
 
-Contributions are welcome! If you encounter bugs or have suggestions, please open an issue on the [GitHub repository](https://github.com/kevinrosenfield/primater). Pull requests with improvements to documentation, code, or examples are also encouraged.
+1. Fork the repository.
+2. Create a new branch for your feature or fix.
+3. Make your changes, ensuring that code follows the existing style.
+4. Add or update documentation and tests as appropriate.
+5. Submit a pull request with a clear description of your changes.
 
-## Contact
-
-- Maintainer: Kevin Rosenfield (GitHub: @kevinrosenfield)
-- Repository: https://github.com/kevinrosenfield/primater
+For detailed guidelines, see the `CONTRIBUTING.md` (if present) or open an issue to discuss major changes.
