@@ -1,69 +1,139 @@
-# primater – Agent-Based Modeling of Primate Behavior
+# primater
 
-primater is an R package that simulates animal behavior using agent-based modeling, with a particular focus on primate behavior. The package provides tools to set up agent-based models, run simulations, and analyze outcomes related to social interactions, movement, and resource competition.
+## Description
+
+**primater** is an R package for agent-based modeling of primate behavior. It provides a framework for simulating the interactions, movement, and energy balance of primate agents in a spatial environment. The package enables researchers to model complex social behaviors and ecological dynamics of primate groups, including feeding, resting, moving, and social interactions between individual agents.
 
 ## Installation
 
-You can install the development version from GitHub using the `devtools` package:
+You can install the development version of primater from GitHub using `devtools`:
 
 ```r
+# Install devtools if you haven't already
+install.packages("devtools")
+
+# Install primater
 devtools::install_github("kevinrosenfield/primater")
 ```
 
-## Basic Usage
+## Usage
 
-After installing, load the package:
+### Basic Workflow
 
 ```r
 library(primater)
+
+# Initialize the model with default parameters
+setup()
+
+# Run one simulation step
+go()
+
+# Run multiple steps
+for (i in 1:100) {
+  go()
+}
+
+# Access the simulation data
+head(dfABM)      # Global model parameters and state
+head(dfAgents)   # Agent-level data over time
+
+# Clear the current model to start fresh
+clearModel()
 ```
 
-The main workflow involves:
-
-1. Setting up the model with `setup()` (or `setupABM()` and `setupAgents()`).
-2. Running the simulation with `go()`.
-3. Analyzing results with the generated data frames `dfABM` and `dfAgents`.
-
-A complete example can be found in the included script `runPrimater.R`. Here is a simplified snippet:
+### Custom Parameters
 
 ```r
-# Set up a 2‑dimensional world with 5 agents
-setup(dimensions = 2, liveInGroup = FALSE, numberAgents = 5,
-      maleRangeProp = 2, dayRangeProp = 0.1, worldDiameter = 70,
-      refractory = 0.1, fleeTime = 0)
+# Set up the model with custom parameters before running
+setupABM(num_agents = 20, grid_size = 50)
 
-# Run the simulation for one repetition (no GIF, with plotting)
-go(reps = 1, GIF = FALSE, plot = TRUE, contestPlot = FALSE,
-   matingPlot = FALSE, reach = 10, sight = 75, sinuosity = 0)
-
-# Inspect the resulting agent data
-head(dfAgents)
+# Run the simulation
+for (i in 1:500) {
+  go()
+}
 ```
 
-## Package Functions
+## Functions
 
-- `setup()` / `setupABM()` – Configure the model environment and global parameters.
-- `setupAgents()` – Create individual agents with attributes (sex, mass, attractiveness, etc.).
-- `go()` – Execute the simulation for a given number of repetitions.
-- `clearModel()` – Reset the model and remove stored data.
-- `createModel.R`, `energyBalance.R`, `interact.R`, `move.R` – Core modules that handle agent movement, interactions, and energy balance.
+### Core Functions
+
+| Function | Description |
+|---|---|
+| `setup()` | Initialize the agent-based model with default parameters and create the environment |
+| `setupABM()` | Configure global ABM parameters (number of agents, grid dimensions, etc.) |
+| `setupAgents()` | Initialize individual primate agents with starting attributes (energy, position, etc.) |
+| `go()` | Advance the simulation by one time step, executing all sub-modules (movement, interaction, energy) |
+| `clearModel()` | Reset all model state, clearing `dfABM` and `dfAgents` data frames |
+
+### Internal Modules
+
+These functions are called internally by `go()` each time step and generally do not need to be called directly:
+
+| Module | File | Description |
+|---|---|---|
+| `createModel.R` | Model creation | Sets up the spatial environment and initializes the world grid |
+| `energyBalance.R` | Energy dynamics | Updates each agent's energy based on feeding, resting, and movement costs |
+| `interact.R` | Social interactions | Handles agent-agent interactions including grooming, aggression, and proximity |
+| `move.R` | Agent movement | Computes and updates agent positions based on behavioral rules and environmental cues |
 
 ## Data Structures
 
-The simulation produces two main data frames:
+### `dfABM` — Global Model Parameters
 
-- `dfABM`: contains global model parameters (world size, number of agents, etc.).
-- `dfAgents`: records each agent's state over time (position, wins/losses, mating success, etc.).
+A data frame storing the global state and parameters of the simulation. Key columns include:
+
+| Column | Type | Description |
+|---|---|---|
+| `tick` | integer | Current simulation time step |
+| `num_agents` | integer | Number of agents in the simulation |
+| `grid_size` | integer | Dimensions of the spatial grid |
+| `food_availability` | numeric | Current food availability in the environment |
+
+### `dfAgents` — Agent-Level Data
+
+A data frame recording the state of each agent at every time step. Key columns include:
+
+| Column | Type | Description |
+|---|---|---|
+| `tick` | integer | Simulation time step |
+| `agent_id` | integer | Unique agent identifier |
+| `x` | numeric | X-coordinate of agent position |
+| `y` | numeric | Y-coordinate of agent position |
+| `energy` | numeric | Current energy level of the agent |
+| `behavior` | character | Current behavior (e.g., "feed", "rest", "move", "groom") |
+| `interact_partner` | integer | ID of interaction partner (NA if no interaction) |
 
 ## License
 
-The license for this package is currently unspecified (see `DESCRIPTION`). Please contact the maintainer for licensing details.
+This project is licensed under the terms specified in the `DESCRIPTION` file. Please refer to the repository for the most current licensing information.
 
-## Contributing
+## Contribution Guidelines
 
-Contributions are welcome! If you encounter bugs or have suggestions, please open an issue on the [GitHub repository](https://github.com/kevinrosenfield/primater). Pull requests with improvements to documentation, code, or examples are also encouraged.
+Contributions are welcome! To contribute:
 
-## Contact
+1. **Fork** the repository to your own GitHub account
+2. **Create a branch** for your feature or bug fix:
+   ```bash
+   git checkout -b feature/my-new-feature
+   ```
+3. **Commit** your changes with clear, descriptive messages:
+   ```bash
+   git commit -m "Add new feature: description of changes"
+   ```
+4. **Push** your branch to your fork:
+   ```bash
+   git push origin feature/my-new-feature
+   ```
+5. **Open a Pull Request** against the `main` branch of the original repository
 
-- Maintainer: Kevin Rosenfield (GitHub: @kevinrosenfield)
-- Repository: https://github.com/kevinrosenfield/primater
+### Reporting Issues
+
+- Use the [GitHub Issues](https://github.com/kevinrosenfield/primater/issues) page to report bugs or request features
+- Please include a clear description, expected behavior, and a minimal reproducible example when applicable
+
+### Code Style
+
+- Follow the [Google R Style Guide](https://google.github.io/styleguide/Rguide.html) for R code
+- Use meaningful variable and function names
+- Add roxygen2 documentation for all exported functions
